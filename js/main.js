@@ -72,12 +72,34 @@
     var hauteurEntete = function () { return entete ? entete.offsetHeight : 0; };
     // Position dans la page sans tenir compte des animations (translate) en cours
     var haut = function (el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
-    // Position de défilement qui centre l'encart sous l'en-tête (ou l'aligne en haut s'il est trop grand)
+    // Encarts trop hauts pour l'écran (petites résolutions) : réduits juste assez pour tenir
+    // entièrement, arches comprises, afin que chaque étape reste centrée au milieu de l'écran
+    var echelles = [];
+    var ajusterEchelles = function () {
+      var dispo = window.innerHeight - hauteurEntete();
+      etapes.forEach(function (el, i) {
+        if (i === 0) return;
+        var s = Math.min(1, (dispo - 2 * 58) / el.offsetHeight);
+        s = Math.max(0.6, s);
+        echelles[i] = s;
+        el.style.scale = s < 1 ? s.toFixed(4) : '';
+      });
+    };
+    ajusterEchelles();
+    window.addEventListener('resize', ajusterEchelles);
+    window.addEventListener('load', ajusterEchelles);
+    var echelleDe = function (el) { var i = etapes.indexOf(el); return echelles[i] || 1; };
+    // Position de défilement qui place le centre de l'encart au milieu de l'écran (sous l'en-tête)
     var cible = function (el) {
       var h = hauteurEntete(), dispo = window.innerHeight - h;
       if (el === etapes[0]) return 0;
-      var marge = Math.max(24, (dispo - el.offsetHeight) / 2);
-      return Math.max(0, Math.round(haut(el) - h - marge));
+      var visible = el.offsetHeight * echelleDe(el);
+      if (visible > dispo - 48) {
+        // Encore trop grand malgré la réduction : on l'aligne en haut et on le lit en défilant
+        var reste = (el.offsetHeight - visible) / 2;
+        return Math.max(0, Math.round(haut(el) + reste - h - 24));
+      }
+      return Math.max(0, Math.round(haut(el) + el.offsetHeight / 2 - h - dispo / 2));
     };
     var indexCourant = function () {
       var y = window.scrollY, meilleur = 0, ecart = Infinity;
@@ -115,8 +137,9 @@
     var defilerDansEncart = function (sens, delta) {
       var i = indexCourant(), el = etapes[i];
       var h = hauteurEntete(), dispo = window.innerHeight - h;
-      if (i === 0 || el.offsetHeight <= dispo + 80) return false;
-      var y = window.scrollY, debutEl = haut(el) - h - 24, finEl = haut(el) + el.offsetHeight + 24 - window.innerHeight;
+      var visible = el.offsetHeight * echelleDe(el), reste = (el.offsetHeight - visible) / 2;
+      if (i === 0 || visible <= dispo - 48) return false;
+      var y = window.scrollY, debutEl = haut(el) + reste - h - 24, finEl = haut(el) + reste + visible + 24 - window.innerHeight;
       if (sens > 0 && y < finEl - 2) { window.scrollTo({ top: Math.min(finEl, y + delta), behavior: 'instant' }); return true; }
       if (sens < 0 && y > debutEl + 2) { window.scrollTo({ top: Math.max(debutEl, y + delta), behavior: 'instant' }); return true; }
       return false;
