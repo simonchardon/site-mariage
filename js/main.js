@@ -491,7 +491,27 @@
     window.addEventListener('scroll', function () {
       if (!majPrevue) { majPrevue = true; requestAnimationFrame(majChateau); }
     }, { passive: true });
-    window.addEventListener('resize', majChateau);
+    // Ordinateur : le château ne doit jamais passer sous le titre ou la date.
+    // On limite sa largeur pour qu'il tienne dans l'espace libre sous la date
+    // (son ciel, fondu, peut seulement effleurer la date).
+    var ajusterLargeurChateau = function () {
+      chateau.style.width = '';
+      if (mobileChateau.matches) return;
+      var basTexte = 0, el = heroCentre;
+      while (el) { basTexte += el.offsetTop; el = el.offsetParent; }
+      basTexte += heroCentre.offsetHeight;
+      var ratio = chateau.naturalWidth && chateau.naturalHeight ? chateau.naturalWidth / chateau.naturalHeight : 1.5;
+      var libre = window.innerHeight - basTexte;
+      // Le haut de l'image (≈ 18 %) est du ciel fondu : il peut remonter jusqu'à la date
+      var largeurMax = Math.max(260, (libre / 0.84) * ratio);
+      if (chateau.offsetWidth > largeurMax) {
+        chateau.style.width = Math.round(largeurMax) + 'px';
+      }
+    };
+    var redimensionner = function () { ajusterLargeurChateau(); majChateau(); };
+    window.addEventListener('resize', redimensionner);
+    window.addEventListener('load', redimensionner);
+    if (chateau.complete) ajusterLargeurChateau(); else chateau.addEventListener('load', ajusterLargeurChateau);
     majChateau();
   }
 })();
