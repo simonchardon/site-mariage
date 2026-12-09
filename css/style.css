@@ -321,7 +321,9 @@ body.menu-ouvert { overflow: hidden; }
 }
 .hero-centre { display: flex; flex-direction: column; align-items: center; }
 .titre-hero { font-size: 68px; line-height: 1.05; }
-.titre-hero .esperluette { font-size: 0.75em; margin-right: 0.08em; }
+.titre-hero { display: flex; flex-direction: column; align-items: center; }
+/* Mobile : le & sur sa propre ligne, centré entre les deux prénoms */
+.titre-hero .esperluette { display: block; font-size: 0.75em; line-height: 0.9; margin: -0.05em 0 -0.02em; }
 .hero-plein .separateur { width: 160px; margin: 18px 0 12px; }
 .hero-plein .date { font-size: 20px; letter-spacing: 0.08em; color: var(--titre); }
 
@@ -831,9 +833,8 @@ legend { padding: 0; margin-bottom: 8px; }
     will-change: transform, opacity;
   }
   .page-accueil .hero-centre { will-change: transform, opacity; }
-  .titre-hero { font-size: clamp(110px, 10vw, 150px); white-space: nowrap; }
-  .titre-hero .esperluette { font-size: 0.8em; margin: 0 0.1em; }
-  .mobile-seul { display: none; }
+  .titre-hero { display: block; font-size: clamp(110px, 10vw, 150px); white-space: nowrap; }
+  .titre-hero .esperluette { display: inline; font-size: 0.8em; line-height: inherit; margin: 0 0.1em; }
   .hero-plein .separateur { width: 240px; margin: 20px 0 14px; }
   .hero-plein .date { font-size: 26px; }
 
